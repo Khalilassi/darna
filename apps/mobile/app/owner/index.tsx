@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,9 +8,9 @@ import { api, unwrap } from "../../src/api/client";
 import { errorMessage } from "../../src/api/errors";
 import { qk, useMyListings, useMyProperties, useProjects } from "../../src/api/queries";
 import { useAuth } from "../../src/auth/AuthProvider";
-import { Badge, Button, Card, EmptyState, Notice, QueryView, Row, Screen, Section, SignInRequired, T } from "../../src/components";
+import { Badge, Button, Card, EmptyState, Icon, Notice, QueryView, Row, Screen, Section, SignInRequired, T } from "../../src/components";
 import { mediaUrl } from "../../src/config";
-import { formatMoney, formatNumber } from "../../src/i18n/format";
+import { formatMoney, formatNumber, localizeDigits } from "../../src/i18n/format";
 import { useLanguage } from "../../src/i18n/LanguageProvider";
 import { CLAIM_TONE, LISTING_TONE } from "../../src/lib/tones";
 import { useTheme } from "../../src/theme";
@@ -40,6 +40,13 @@ function Hub() {
     const d = projects.data?.flatMap((p) => p.districts).find((x) => x.id === id);
     return d ? (lang === "ar" ? d.name_ar : d.name_en) : "";
   };
+  // Progress through the owner journey, from real account state only.
+  const journey: [string, boolean][] = [
+    [t("owner.step1"), verified],
+    [t("owner.step2"), (props.data ?? []).some((p) => p.claim.status === "approved")],
+    [t("owner.step3"), (listings.data ?? []).length > 0],
+    [t("owner.step4"), (listings.data ?? []).some((l) => l.status !== "draft")],
+  ];
   const withdraw = useMutation({
     mutationFn: async (claimId: string) => unwrap(await api.POST("/properties/claims/{claim_id}/withdraw", { params: { path: { claim_id: claimId } } })),
     onSettled: () => void qc.invalidateQueries({ queryKey: qk.myProperties }),
@@ -54,13 +61,33 @@ function Hub() {
         void refreshMe();
       }}
     >
-      <Card style={{ backgroundColor: colors.primary }}>
-        <T variant="title" style={{ color: colors.onPrimary }}>{t("owner.hubTitle")}</T>
-        <T style={{ color: colors.onPrimary, opacity: 0.9 }}>{t("owner.hubBody")}</T>
-        {[t("owner.step1"), t("owner.step2"), t("owner.step3"), t("owner.step4")].map((s, i) => (
-          <T key={s} style={{ color: colors.onPrimary }}>{`${formatNumber(i + 1, lang)}. ${s}`}</T>
-        ))}
+      <Card variant="brand" testID="owner-hero">
+        <T variant="title" tone="onBrand">{t("owner.hubTitle")}</T>
+        <T tone="onBrand" style={{ opacity: 0.85 }}>{t("owner.hubBody")}</T>
+        <View style={{ gap: 10, marginTop: 4 }}>
+          {journey.map(([label, done], i) => (
+            <Row key={label} gap={10}>
+              <View style={[styles.stepDot, { backgroundColor: done ? colors.champagne : "transparent", borderColor: done ? colors.champagne : "rgba(247,245,239,0.45)" }]}>
+                {done ? <Icon name="checkmark" size={14} color="#052D31" /> : <T variant="label" tone="onBrand">{formatNumber(i + 1, lang)}</T>}
+              </View>
+              <T tone="onBrand" style={{ flex: 1, opacity: done ? 0.7 : 1 }}>{label}</T>
+            </Row>
+          ))}
+        </View>
       </Card>
+
+      {listings.data?.length ? (
+        <Section title={t("owner.totals")}>
+          <View style={styles.totals}>
+            {(["views", "conversations", "pending_viewings", "pending_offers"] as const).map((k) => (
+              <View key={k} style={[styles.total, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md }]}>
+                <T variant="title" tone="primary">{formatNumber(listings.data.reduce((n, l) => n + l.stats[k], 0), lang)}</T>
+                <T variant="caption" tone="muted" numberOfLines={1}>{t(`owner.stats.${k}`)}</T>
+              </View>
+            ))}
+          </View>
+        </Section>
+      ) : null}
 
       <Section title={t("owner.identity")}>
         <Card testID="identity-card">
@@ -88,11 +115,16 @@ function Hub() {
           {(data) =>
             data.map(({ property: p, claim, live_listing_id, live_listing_status }) => (
               <Card key={claim.id}>
-                <Row style={{ justifyContent: "space-between" }}>
-                  <T variant="bodyStrong" style={{ flex: 1 }}>
-                    {`${t(`enum.propertyType.${p.property_type}`)} · ${districtName(p.district_id)} · ${t("deal.groupLabel")} ${p.group_code} · ${p.building_code}${p.unit_code ? ` / ${p.unit_code}` : ""}`}
+                <View style={{ gap: 2 }}>
+                  <T variant="bodyStrong">{`${t(`enum.propertyType.${p.property_type}`)} · ${districtName(p.district_id)}`}</T>
+                  <T variant="caption" tone="muted">
+                    {[
+                      `${t("deal.groupLabel")} ${localizeDigits(p.group_code, lang)}`,
+                      `${t("deal.building")} ${localizeDigits(p.building_code, lang)}`,
+                      p.unit_code ? `${t("deal.unit")} ${localizeDigits(p.unit_code, lang)}` : null,
+                    ].filter(Boolean).join(" · ")}
                   </T>
-                </Row>
+                </View>
                 <Row wrap>
                   <Badge label={`${t("owner.claim")}: ${t(`enum.claimStatus.${claim.status}`)}`} tone={CLAIM_TONE[claim.status]} />
                   <Badge label={t(`enum.capacity.${claim.capacity}`)} tone="neutral" />
@@ -147,3 +179,9 @@ function Hub() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  stepDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  totals: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  total: { flexGrow: 1, flexBasis: "46%", padding: 14, borderWidth: StyleSheet.hairlineWidth, gap: 2 },
+});

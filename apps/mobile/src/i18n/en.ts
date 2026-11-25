@@ -644,6 +644,10 @@ const en = {
     with: "with {{name}}",
   },
   deal: {
+    stageOf: "Step {{current, number}} of {{total, number}}",
+    yourTurn: "Your turn: respond to the latest offer",
+    theirTurn: "Waiting for {{name}} to respond",
+    viewListing: "View listing",
     legalBody: "Statuses here record what the parties report. They are not a legal transfer of ownership, registration, developer approval or a payment.",
     legalTitle: "Not a legal transfer",
     progress: "Progress",
@@ -721,6 +725,7 @@ const en = {
   owner: {
     hubTitle: "Sell or rent your home",
     hubBody: "List directly. Buyers see your home with clear costs and badges only when Darna has checked.",
+    totals: "Across your listings",
     step1: "Verify your identity",
     step2: "Register your property and prove ownership",
     step3: "Create a listing and add photos",

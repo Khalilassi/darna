@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Platform, View } from "react-native";
+import { Alert, Platform, StyleSheet, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -179,13 +179,31 @@ function DealView({ deal: d, refreshing, onRefresh }: { deal: Deal; refreshing: 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh} testID="deal-workspace">
       <Stack.Screen options={{ title: t(`enum.dealKind.${d.kind}`) }} />
-      <Card>
+      <Card variant="brand" testID="deal-stage">
         <Row style={{ justifyContent: "space-between" }} wrap>
-          <Badge label={t(`enum.dealKind.${d.kind}`)} tone="neutral" />
-          <Badge label={statusLabel(d.status)} tone={d.status === "cancelled" ? "danger" : d.status === "negotiating" ? "warning" : "success"} testID="deal-status" />
+          <T variant="overline" tone="champagne">{t(`enum.dealKind.${d.kind}`)}</T>
+          <Badge label={statusLabel(d.status)} tone={d.status === "cancelled" ? "danger" : "light"} testID="deal-status" />
         </Row>
-        <T variant="heading" onPress={() => router.push(`/listing/${d.listing_id}`)} accessibilityRole="link">{d.listing_title}</T>
-        <T tone="muted">{`${t("deals.asRole", { role: me })} · ${t("deals.with", { name: d.counterpart_name })}`}</T>
+        <T variant="title" tone="onBrand" numberOfLines={2}>{d.listing_title}</T>
+        <T variant="caption" tone="onBrand" style={{ opacity: 0.8 }}>{`${t("deals.asRole", { role: me })} · ${t("deals.with", { name: d.counterpart_name })}`}</T>
+        {d.status !== "cancelled" && currentIndex >= 0 ? (
+          <View style={{ gap: 8, marginTop: 4 }}>
+            <View style={styles.segments}>
+              {track.map((s, i) => (
+                <View key={s} style={[styles.segment, { backgroundColor: i <= currentIndex ? colors.champagne : "rgba(247,245,239,0.22)" }]} />
+              ))}
+            </View>
+            <T variant="label" tone="onBrand">{t("deal.stageOf", { current: currentIndex + 1, total: track.length })}</T>
+          </View>
+        ) : null}
+        {d.status === "negotiating" && pending ? (
+          <View style={[styles.turn, { backgroundColor: mineToRespond ? colors.champagne : "rgba(247,245,239,0.12)" }]}>
+            <T variant="label" style={{ color: mineToRespond ? "#052D31" : colors.onBrandSurface }}>
+              {mineToRespond ? t("deal.yourTurn") : t("deal.theirTurn", { name: d.counterpart_name })}
+            </T>
+          </View>
+        ) : null}
+        <Button title={t("deal.viewListing")} variant="onBrand" size="sm" icon="home-outline" style={{ alignSelf: "flex-start" }} onPress={() => router.push(`/listing/${d.listing_id}`)} />
       </Card>
 
       <Notice tone="warning" title={t("deal.legalTitle")} icon="scale-outline" testID="legal-notice">
@@ -422,3 +440,9 @@ function DealView({ deal: d, refreshing, onRefresh }: { deal: Deal; refreshing: 
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  segments: { flexDirection: "row", gap: 4 },
+  segment: { flex: 1, height: 4, borderRadius: 2 },
+  turn: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, alignSelf: "flex-start" },
+});
