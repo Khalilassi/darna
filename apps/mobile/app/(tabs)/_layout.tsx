@@ -1,4 +1,5 @@
 import React from "react";
+import { fonts } from "@darna/design-tokens";
 import { Tabs } from "expo-router/js-tabs";
 import { useTranslation } from "react-i18next";
 import { useConversations, useDeals } from "../../src/api/queries";
@@ -23,7 +24,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 60 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.semibold, fontWeight: "normal" },
       }}
     >
       <Tabs.Screen name="explore" options={{ title: t("tabs.explore"), tabBarIcon: icon("search-outline", "search") }} />

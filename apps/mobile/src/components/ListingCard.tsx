@@ -70,7 +70,7 @@ export function ListingCard({ listing: l, onPress, favorite, onToggleFavorite, s
               icon={favorite ? "heart" : "heart-outline"}
               label={favorite ? t("listing.unfavorite") : t("listing.favorite")}
               onPress={onToggleFavorite}
-              color={favorite ? colors.danger : "#1E1C18"}
+              color={favorite ? colors.danger : "#13201C"}
               background="rgba(255,255,255,0.92)"
               testID={`fav-${l.id}`}
             />

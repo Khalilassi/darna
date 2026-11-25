@@ -17,7 +17,7 @@ export function Badge({ label, tone = "neutral", icon, testID }: { label: string
     info: { bg: colors.infoMuted, fg: colors.info },
     success: { bg: colors.successMuted, fg: colors.success },
     primary: { bg: colors.primary, fg: colors.onPrimary },
-    dark: { bg: "rgba(20,18,15,0.72)", fg: "#FFFFFF" },
+    dark: { bg: "rgba(12,19,17,0.74)", fg: "#FFFFFF" },
   };
   const c = map[tone];
   return (

@@ -8,7 +8,7 @@ describe("ListingCard", () => {
     await render(<ListingCard listing={card} />);
     expect(screen.getByTestId("listing-price")).toHaveTextContent(/EGP\s?6,740,000/);
     expect(screen.getByText("Featured · promoted")).toBeTruthy();
-    expect(screen.getByText(/Initial cash EGP\s?7,599,000/)).toBeTruthy();
+    expect(screen.getByText(/Due at signing EGP\s?7,599,000/)).toBeTruthy();
     expect(screen.getByText("2 beds")).toBeTruthy();
     expect(screen.getByText("1 bath")).toBeTruthy();
     expect(screen.getByText("182 m²")).toBeTruthy();

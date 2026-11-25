@@ -12,6 +12,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dict }) {
             <Link href={`/${locale}/listings`}>{t.nav.listings}</Link>
             <Link href={`/${locale}#trust`}>{t.nav.trust}</Link>
             <Link href={`/${locale}#faq`}>{t.nav.faq}</Link>
+            <Link href={`/${locale}/credits`}>{t.footer.credits}</Link>
           </nav>
         </div>
         <p className="disclaimer">{t.footer.disclaimer}</p>

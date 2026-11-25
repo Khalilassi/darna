@@ -35,9 +35,10 @@ export default function Explore() {
   const [saving, setSaving] = useState(false);
   const [savedName, setSavedName] = useState<string | null>(null);
 
-  // Default to the first active project.
+  // Default to Madinaty (the largest community), else the first active project.
   useEffect(() => {
-    if (!filters.project_id && projects.data?.length) setFilters((f) => ({ ...f, project_id: projects.data[0].id }));
+    const list = projects.data;
+    if (!filters.project_id && list?.length) setFilters((f) => ({ ...f, project_id: (list.find((p) => p.slug === "madinaty") ?? list[0]).id }));
   }, [projects.data, filters.project_id, setFilters]);
 
   // Debounce free-text search.
@@ -108,6 +109,7 @@ export default function Explore() {
         onChangeText={setQ}
         placeholder={t("explore.searchPlaceholder")}
         returnKeyType="search"
+        icon="search-outline"
         accessibilityLabel={t("explore.searchPlaceholder")}
         testID="search-input"
       />
@@ -153,7 +155,7 @@ export default function Explore() {
       </View>
       {query.isSuccess ? (
         <View style={styles.toolRow}>
-          <T variant="bodyStrong" testID="results-count">{t("explore.results", { count: total })}</T>
+          <T variant="heading" testID="results-count">{t("explore.results", { count: total })}</T>
           {activeCount ? (
             <Button
               title={t("explore.clearFilters")}

@@ -6,6 +6,7 @@ import type { ExpoConfig } from "expo/config";
  * Env:
  *   EXPO_PUBLIC_API_URL  API base URL. Default http://localhost:8000 (on the Android emulator the
  *                        runtime default becomes http://10.0.2.2:8000, see src/config.ts).
+ *   IOS_BUNDLE_ID        Override the iOS bundle id (e.g. for a free-team development build).
  *   EXPO_PUBLIC_EAS_PROJECT_ID  EAS project id, needed for Expo push tokens. Without it the app skips
  *                        push registration and settings shows "Push not configured in this build".
  */
@@ -18,12 +19,12 @@ const config: ExpoConfig = {
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   ios: {
-    bundleIdentifier: "com.darna.app", // placeholder: replace with the registered App ID
+    bundleIdentifier: process.env.IOS_BUNDLE_ID ?? "com.darna.app", // placeholder: replace with the registered App ID
     supportsTablet: false,
   },
   android: {
     package: "com.darna.app", // placeholder: replace with the Play Console application id
-    adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#2E4A3C" },
+    adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#0B5345" },
   },
   web: { bundler: "metro", output: "single", favicon: "./assets/icon.png" },
   plugins: [
@@ -31,7 +32,7 @@ const config: ExpoConfig = {
     "expo-secure-store",
     // Arabic is a first-class language: the native layout may flip to RTL.
     ["expo-localization", { supportsRTL: true }],
-    ["expo-notifications", { color: "#2E4A3C" }],
+    ["expo-notifications", { color: "#0B5345" }],
     "@react-native-community/datetimepicker",
     [
       "expo-image-picker",

@@ -1,7 +1,8 @@
 /**
  * Darna design tokens. Brand values are centralized here so the product name and palette can be
- * changed without touching components. Warm-neutral "stone & olive" palette: calm, trustworthy,
- * premium; no imitation of any developer's branding.
+ * changed without touching components. Arabic-first "emerald & brass on ivory" system: deep emerald
+ * for trust, brass for premium accents, warm ivory neutrals. Every text/background pair used by the
+ * apps meets WCAG AA (4.5:1) in both schemes. No imitation of any developer's branding.
  */
 export const brand = {
   name: "Darna",
@@ -11,35 +12,37 @@ export const brand = {
 } as const;
 
 export const palette = {
-  olive900: "#1F2B24",
-  olive800: "#26382E",
-  olive700: "#2E4A3C",
-  olive600: "#3B5E4C",
-  olive500: "#4F7A63",
-  olive100: "#E3ECE6",
-  olive50: "#F1F6F2",
-  sand600: "#A8743D",
-  sand500: "#C08A4E",
-  sand100: "#F5E9DA",
-  stone950: "#15130F",
-  stone900: "#1E1C18",
-  stone800: "#2A2722",
-  stone700: "#3D3A33",
-  stone500: "#77726A",
-  stone400: "#9C978E",
-  stone300: "#C9C4BA",
-  stone200: "#E4E0D8",
-  stone100: "#F0EDE7",
-  stone50: "#F8F6F2",
+  emerald950: "#04110D",
+  emerald900: "#073B31",
+  emerald800: "#09473B",
+  emerald700: "#0B5345",
+  emerald500: "#1F7A66",
+  emerald300: "#5BC3A7",
+  emerald100: "#E0EFEA",
+  emerald50: "#F0F7F4",
+  brass700: "#8C5E14",
+  brass500: "#B98A3E",
+  brass300: "#E2B366",
+  brass100: "#F5EBD8",
+  ink950: "#0C1311",
+  ink900: "#131C19",
+  ink800: "#1B2622",
+  ink700: "#2A3631",
+  ink600: "#5A6460",
+  ink400: "#A1ADA8",
+  ink300: "#C9CCC6",
+  ivory200: "#E2DED5",
+  ivory100: "#EFECE5",
+  ivory50: "#F7F5F0",
   white: "#FFFFFF",
-  red600: "#B3402E",
-  red100: "#F8E1DC",
-  amber600: "#A86A12",
-  amber100: "#F8ECD3",
-  blue600: "#2F5E8C",
-  blue100: "#DEE9F4",
-  green600: "#2F7A4B",
-  green100: "#DDF0E3",
+  red600: "#B42318",
+  red100: "#FCE9E7",
+  amber600: "#8F5300",
+  amber100: "#FBEFD9",
+  blue600: "#1D5A96",
+  blue100: "#E3ECF7",
+  green600: "#17734A",
+  green100: "#E0F2E8",
 } as const;
 
 export interface ColorScheme {
@@ -68,19 +71,19 @@ export interface ColorScheme {
 }
 
 export const light: ColorScheme = {
-  background: palette.stone50,
+  background: palette.ivory50,
   surface: palette.white,
-  surfaceMuted: palette.stone100,
-  border: palette.stone200,
-  text: palette.stone900,
-  textMuted: palette.stone500,
+  surfaceMuted: palette.ivory100,
+  border: palette.ivory200,
+  text: "#13201C",
+  textMuted: palette.ink600,
   textInverse: palette.white,
-  primary: palette.olive700,
-  primaryPressed: palette.olive800,
-  primaryMuted: palette.olive100,
+  primary: palette.emerald700,
+  primaryPressed: palette.emerald900,
+  primaryMuted: palette.emerald100,
   onPrimary: palette.white,
-  accent: palette.sand600,
-  accentMuted: palette.sand100,
+  accent: palette.brass700,
+  accentMuted: palette.brass100,
   danger: palette.red600,
   dangerMuted: palette.red100,
   warning: palette.amber600,
@@ -89,50 +92,71 @@ export const light: ColorScheme = {
   infoMuted: palette.blue100,
   success: palette.green600,
   successMuted: palette.green100,
-  verified: palette.olive600,
+  verified: palette.emerald700,
 };
 
 export const dark: ColorScheme = {
-  background: palette.stone950,
-  surface: palette.stone900,
-  surfaceMuted: palette.stone800,
-  border: palette.stone700,
-  text: palette.stone100,
-  textMuted: palette.stone400,
-  textInverse: palette.stone900,
-  primary: "#7FB596",
-  primaryPressed: "#6BA384",
-  primaryMuted: "#22362B",
-  onPrimary: palette.stone950,
-  accent: "#D9A56A",
-  accentMuted: "#3A2E20",
-  danger: "#E07A68",
-  dangerMuted: "#3A221D",
-  warning: "#E0A84A",
-  warningMuted: "#3A2E18",
-  info: "#82AEDB",
-  infoMuted: "#1F2C3A",
-  success: "#7CC596",
-  successMuted: "#1E3326",
-  verified: "#7FB596",
+  background: palette.ink950,
+  surface: palette.ink900,
+  surfaceMuted: palette.ink800,
+  border: palette.ink700,
+  text: "#ECF1EE",
+  textMuted: palette.ink400,
+  textInverse: palette.ink900,
+  primary: palette.emerald300,
+  primaryPressed: "#4AAE93",
+  primaryMuted: "#123129",
+  onPrimary: palette.emerald950,
+  accent: palette.brass300,
+  accentMuted: "#33280F",
+  danger: "#F0877A",
+  dangerMuted: "#3A1D19",
+  warning: "#E8AC52",
+  warningMuted: "#36280F",
+  info: "#86B6E8",
+  infoMuted: "#17283A",
+  success: "#6FCF9C",
+  successMuted: "#14301F",
+  verified: palette.emerald300,
 };
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radii = { sm: 6, md: 10, lg: 14, xl: 20, pill: 999 } as const;
+export const radii = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 
+/**
+ * IBM Plex Sans Arabic: one professional family covering Arabic and Latin. Native apps select weights
+ * by family name (fontWeight alone does not pick a custom face on Android); the web uses `family`.
+ */
+export const fonts = {
+  family: "IBM Plex Sans Arabic",
+  regular: "IBMPlexSansArabic_400Regular",
+  medium: "IBMPlexSansArabic_500Medium",
+  semibold: "IBMPlexSansArabic_600SemiBold",
+  bold: "IBMPlexSansArabic_700Bold",
+} as const;
+
+export type FontWeight = "400" | "500" | "600" | "700";
+export const fontByWeight: Record<FontWeight, string> = {
+  "400": fonts.regular,
+  "500": fonts.medium,
+  "600": fonts.semibold,
+  "700": fonts.bold,
+};
+
+/** Arabic-first type scale: generous line heights for Arabic ascenders/dots, and no letter spacing (it breaks joining). */
 export const typography = {
-  display: { fontSize: 30, lineHeight: 36, fontWeight: "700" },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: "700" },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: "600" },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: "400" },
-  bodyStrong: { fontSize: 15, lineHeight: 22, fontWeight: "600" },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: "400" },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.3 },
-  price: { fontSize: 20, lineHeight: 26, fontWeight: "700" },
+  display: { fontSize: 32, lineHeight: 44, fontWeight: "700" },
+  title: { fontSize: 24, lineHeight: 34, fontWeight: "700" },
+  heading: { fontSize: 18, lineHeight: 28, fontWeight: "600" },
+  body: { fontSize: 16, lineHeight: 26, fontWeight: "400" },
+  bodyStrong: { fontSize: 16, lineHeight: 26, fontWeight: "600" },
+  caption: { fontSize: 13, lineHeight: 20, fontWeight: "400" },
+  label: { fontSize: 12, lineHeight: 18, fontWeight: "600" },
+  price: { fontSize: 22, lineHeight: 30, fontWeight: "700" },
 } as const;
 
 export const shadow = {
-  card: { shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  card: { shadowColor: "#0C1311", shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
 } as const;
 
 /** Egyptian pound formatting. Uses Arabic-Indic digits for 'ar'. */
@@ -140,11 +164,16 @@ export function formatEGP(value: string | number | null | undefined, locale: "en
   if (value === null || value === undefined || value === "") return "—";
   const n = typeof value === "string" ? Number(value) : value;
   if (!Number.isFinite(n)) return "—";
-  const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: opts.compact ? 1 : 0,
-    notation: opts.compact ? "compact" : "standard",
-  });
-  return fmt.format(n);
+  const tag = locale === "ar" ? "ar-EG" : "en-EG";
+  try {
+    return new Intl.NumberFormat(tag, {
+      style: "currency",
+      currency: "EGP",
+      maximumFractionDigits: opts.compact ? 1 : 0,
+      notation: opts.compact ? "compact" : "standard",
+    }).format(n);
+  } catch {
+    // Some JS engines (older Hermes builds) reject `notation`; fall back to a plain full amount.
+    return new Intl.NumberFormat(tag, { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
+  }
 }

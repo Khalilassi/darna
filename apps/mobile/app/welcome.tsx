@@ -39,7 +39,7 @@ export default function Welcome() {
           />
         </View>
         <T variant="display" style={styles.headline}>{t("welcome.title")}</T>
-        <T style={{ color: "rgba(255,255,255,0.85)", fontSize: 17, lineHeight: 25 }}>{t("welcome.body")}</T>
+        <T style={{ color: "rgba(255,255,255,0.85)", fontSize: 17, lineHeight: 28 }}>{t("welcome.body")}</T>
         <View style={{ gap: 14, marginTop: 24 }}>
           {points.map(([icon, text]) => (
             <View key={text} style={styles.point}>
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   top: { flex: 1, padding: 24, gap: 12, justifyContent: "center" },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10, position: "absolute", top: 16, start: 24, end: 24 },
   logo: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  headline: { color: "#fff", fontSize: 38, lineHeight: 44, marginTop: 40 },
+  headline: { color: "#fff", fontSize: 36, lineHeight: 52, marginTop: 40 },
   point: { flexDirection: "row", alignItems: "center", gap: 12 },
   pointIcon: { width: 34, height: 34, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
   sheet: { padding: 24, gap: 10 },

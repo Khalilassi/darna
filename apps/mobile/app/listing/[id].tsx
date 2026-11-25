@@ -132,13 +132,13 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
         <View>
           <Gallery photos={l.photos} title={l.title} />
           <View style={[styles.overlay, { top: insets.top + 8 }]}>
-            <IconButton icon="chevron-back" label={t("listing.back")} background="rgba(255,255,255,0.92)" color="#1E1C18" onPress={() => (router.canGoBack() ? router.back() : router.replace("/explore"))} />
+            <IconButton icon="chevron-back" label={t("listing.back")} background="rgba(255,255,255,0.92)" color="#13201C" onPress={() => (router.canGoBack() ? router.back() : router.replace("/explore"))} />
             <Row>
               <IconButton
                 icon={compare.has(l.id) ? "git-compare" : "git-compare-outline"}
                 label={compare.has(l.id) ? t("listing.inCompare") : t("listing.addCompare")}
                 background="rgba(255,255,255,0.92)"
-                color="#1E1C18"
+                color="#13201C"
                 onPress={() => {
                   if (!compare.toggle(l.id)) notify(t("listing.compareFull"));
                 }}
@@ -149,7 +149,7 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
                   icon={l.is_favorite ? "heart" : "heart-outline"}
                   label={l.is_favorite ? t("listing.unfavorite") : t("listing.favorite")}
                   background="rgba(255,255,255,0.92)"
-                  color={l.is_favorite ? colors.danger : "#1E1C18"}
+                  color={l.is_favorite ? colors.danger : "#13201C"}
                   onPress={requireAuth(() => fav.mutate({ id: l.id, on: !l.is_favorite }, { onSettled: refetch }))}
                   testID="toggle-favorite"
                 />

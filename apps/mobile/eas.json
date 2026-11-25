@@ -10,7 +10,7 @@
     },
     "preview": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://staging-api.example.invalid" },
+      "env": { "EXPO_PUBLIC_API_URL": "https://api.uat.darna.a161a2e5.sslip.io" },
       "android": { "buildType": "apk" }
     },
     "production": {
