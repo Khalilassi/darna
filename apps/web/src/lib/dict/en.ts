@@ -9,7 +9,8 @@ const en = {
   nav: { home: "Home", listings: "Browse homes", how: "How it works", trust: "Trust", faq: "FAQ", getApp: "Get the app", switchLang: "العربية", skip: "Skip to content" },
   hero: {
     eyebrow: "Madinaty · Al Rehab · Noor · Celia · SouthMED",
-    title: "Homes direct from verified owners.",
+    title: "Your home. Direct from the owner.",
+    photoAlt: "Residential buildings around a landscaped garden in Madinaty",
     subtitle:
       "Darna connects buyers and tenants with property owners — no brokers in between. See the true cost up front, know what is verified, and move from first message to signed contract in one workspace.",
     ctaBrowse: "Browse homes",
@@ -87,6 +88,7 @@ const en = {
     comingSoon: "Coming soon",
   },
   footer: {
+    endorsement: "Darna is a product of Evo Space, independent of any developer.",
     disclaimer:
       "Darna is an independent marketplace. It is not affiliated with, endorsed by, or acting on behalf of Talaat Moustafa Group (TMG) or any developer. Listing information is provided by owners; statuses on Darna are records, not legal transfers.",
     demo: "Demo environment with synthetic data.",

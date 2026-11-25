@@ -8,16 +8,32 @@ import { notFound } from "next/navigation";
 // Landing is static but the "latest homes" strip refreshes every 5 minutes (and is skipped if the API is down).
 export const revalidate = 300;
 
-export default async function Landing({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Landing({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
   const t = getDict(locale);
-  const latest = await fetchListings({ page: 1, page_size: 6, sort: "newest" }, locale);
+  const latest = await fetchListings(
+    { page: 1, page_size: 6, sort: "newest" },
+    locale,
+  );
   const homes = latest.ok ? latest.data.items : [];
   return (
     <>
       <section className="hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="hero-photo"
+          src="/brand/hero-madinaty.jpg"
+          alt={t.hero.photoAlt}
+          width={1500}
+          height={1000}
+          fetchPriority="high"
+        />
         <div className="container hero-inner">
           <p className="eyebrow">{t.hero.eyebrow}</p>
           <h1>{t.hero.title}</h1>
@@ -81,7 +97,11 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
         </div>
       </section>
 
-      <section id="how" className="section section-muted" aria-labelledby="how-title">
+      <section
+        id="how"
+        className="section section-muted"
+        aria-labelledby="how-title"
+      >
         <div className="container">
           <h2 id="how-title" className="section-title">
             {t.how.title}
@@ -124,7 +144,11 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
         </div>
       </section>
 
-      <section id="faq" className="section section-muted" aria-labelledby="faq-title">
+      <section
+        id="faq"
+        className="section section-muted"
+        aria-labelledby="faq-title"
+      >
         <div className="container narrow">
           <h2 id="faq-title" className="section-title">
             {t.faq.title}

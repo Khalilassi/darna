@@ -29,7 +29,7 @@ describe("locale layout", () => {
 describe("Arabic landing page", () => {
   it("shows Arabic content, coming-soon store badges (no links) and the independence disclaimer", async () => {
     render(await Landing({ params: params("ar") }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("بيوت مباشرة من ملاك موثقين");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("من المالك مباشرة");
     expect(screen.getAllByText("قريباً")).toHaveLength(2);
     expect(screen.queryByRole("link", { name: /App Store|Google Play/ })).not.toBeInTheDocument();
     expect(screen.getByText(/الحالات سجلات وليست نقلاً قانونياً/, { selector: "strong" })).toBeInTheDocument();
