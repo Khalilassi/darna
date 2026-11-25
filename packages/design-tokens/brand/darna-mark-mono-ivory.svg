@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Darna">
+  <path d="M21 48V26a11 11 0 0 1 10-10.954V48z" fill="#F7F5EF"/>
+  <path d="M33.5 15.103A11 11 0 0 1 43 26v22h-9.5z" fill="#F7F5EF"/>
+  <rect x="14" y="50" width="36" height="4" rx="2" fill="#F7F5EF"/>
+</svg>

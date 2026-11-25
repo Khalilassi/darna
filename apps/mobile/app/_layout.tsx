@@ -87,9 +87,10 @@ function Navigation() {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
+          // Headers sit on the page colour (no bar), so screens read as one calm surface.
+          headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontFamily: fonts.semibold, fontWeight: "normal" },
+          headerTitleStyle: { fontFamily: fonts.semibold, fontWeight: "normal", fontSize: 17 },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.background },

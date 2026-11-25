@@ -9,6 +9,7 @@ import type { Language } from "../i18n/language";
 import { useTheme } from "../theme";
 import { Badge, type BadgeTone } from "./Badge";
 import { Divider, KeyValue } from "./Layout";
+import { Icon } from "./Icon";
 import { Notice } from "./Notice";
 import { T } from "./T";
 
@@ -92,27 +93,163 @@ function Warnings({ codes }: { codes: string[] }) {
   );
 }
 
+/** Teal "cash today" hero: the one number a buyer must plan for first. */
+function CashHero({ label, value, help, testID }: { label: string; value: string; help: string; testID: string }) {
+  const { colors, radii } = useTheme();
+  return (
+    <View style={[styles.hero, { backgroundColor: colors.brandSurface, borderRadius: radii.lg }]}>
+      <View style={styles.heroHead}>
+        <View style={[styles.heroRule, { backgroundColor: colors.champagne }]} />
+        <T variant="overline" tone="champagne">{label}</T>
+      </View>
+      <T variant="display" tone="onBrand" testID={testID} style={styles.ltrNum}>{value}</T>
+      <T variant="caption" tone="onBrand" style={{ opacity: 0.8 }}>{help}</T>
+    </View>
+  );
+}
+
+/** Small labelled figure tile used in the financial grid. */
+function FinStat({ label, value, help, tone }: { label: string; value: string; help?: string; tone?: "muted" | "warning" }) {
+  const { colors, radii } = useTheme();
+  return (
+    <View style={[styles.stat, { backgroundColor: colors.surfaceMuted, borderRadius: radii.md }]}>
+      <T variant="caption" tone="muted" numberOfLines={2}>{label}</T>
+      <T variant="figure" tone={tone === "warning" ? "warning" : "default"} numberOfLines={1} adjustsFontSizeToFit style={styles.ltrNum}>{value}</T>
+      {help ? <T variant="caption" tone="muted" numberOfLines={2}>{help}</T> : null}
+    </View>
+  );
+}
+
+/**
+ * Two-part bar: cash at signing vs later installments. Drawn only when the two API figures add up to
+ * the API's known total (display only; no figure is computed here).
+ */
+function CompositionBar({ atSigning, later, total, lang }: { atSigning: number; later: number; total: number; lang: Language }) {
+  const { t } = useTranslation();
+  const { colors, radii } = useTheme();
+  if (!(total > 0) || Math.abs(atSigning + later - total) > 1 || later <= 0) return null;
+  const share = atSigning / total;
+  return (
+    <View style={{ gap: 8 }} testID="composition">
+      <View style={[styles.bar, { borderRadius: radii.pill, backgroundColor: colors.surfaceMuted }]}>
+        <View style={{ flex: share, backgroundColor: colors.primary }} />
+        <View style={{ width: 2, backgroundColor: colors.surface }} />
+        <View style={{ flex: 1 - share, backgroundColor: colors.champagne }} />
+      </View>
+      <View style={styles.legend}>
+        <LegendItem color={colors.primary} label={t("fin.atSigning")} value={`${formatMoney(atSigning, lang)} · ${formatPercent(share, lang)}`} />
+        <LegendItem color={colors.champagne} label={t("fin.future")} value={`${formatMoney(later, lang)} · ${formatPercent(1 - share, lang)}`} />
+      </View>
+    </View>
+  );
+}
+
+function LegendItem({ color, label, value }: { color: string; label: string; value: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.swatch, { backgroundColor: color }]} />
+      <View style={{ flex: 1 }}>
+        <T variant="caption" tone="muted">{label}</T>
+        <T variant="label" style={styles.ltrNum}>{value}</T>
+      </View>
+    </View>
+  );
+}
+
+/** Installments by year as a vertical timeline with proportional bars. */
+function ScheduleTimeline({ b, lang }: { b: Schemas["SaleBreakdown"]; lang: Language }) {
+  const { t } = useTranslation();
+  const { colors, radii } = useTheme();
+  const max = Math.max(...b.schedule_summary.map((s) => toNumber(s.total) ?? 0), 1);
+  const year = (y: number) => new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en", { useGrouping: false }).format(y);
+  return (
+    <View style={styles.rows} testID="schedule">
+      <T variant="heading">{t("fin.schedule")}</T>
+      {b.next_installment ? (
+        <View style={[styles.next, { borderColor: colors.champagne, borderRadius: radii.md, backgroundColor: colors.accentMuted }]}>
+          <Icon name="calendar-outline" size={18} color={colors.accent} />
+          <View style={{ flex: 1 }}>
+            <T variant="caption" tone="muted">{t("fin.nextInstallment")}</T>
+            <T variant="bodyStrong">{t("fin.nextInstallmentValue", { amount: formatMoney(b.next_installment.amount, lang), date: formatDate(b.next_installment.due_date, lang) })}</T>
+          </View>
+        </View>
+      ) : null}
+      <View style={{ gap: 2 }}>
+        {b.schedule_summary.map((s, i) => {
+          const v = toNumber(s.total) ?? 0;
+          return (
+            <View key={`${s.schedule}-${s.year}`} style={styles.tlRow}>
+              <View style={styles.tlRail}>
+                <View style={[styles.tlDot, { backgroundColor: i === 0 ? colors.champagne : colors.primary }]} />
+                {i < b.schedule_summary.length - 1 ? <View style={[styles.tlLine, { backgroundColor: colors.border }]} /> : null}
+              </View>
+              <View style={{ flex: 1, gap: 4, paddingBottom: 12 }}>
+                <View style={styles.tlHead}>
+                  <T variant="bodyStrong">{year(s.year)}</T>
+                  <T variant="bodyStrong" style={styles.ltrNum}>{formatMoney(s.total, lang)}</T>
+                </View>
+                <T variant="caption" tone="muted">{t("fin.scheduleRow", { count: s.count, schedule: lineItemLabel(s.schedule, t) })}</T>
+                <View style={[styles.tlTrack, { backgroundColor: colors.surfaceMuted, borderRadius: radii.pill }]}>
+                  <View style={{ width: `${Math.max(4, (v / max) * 100)}%`, height: "100%", borderRadius: radii.pill, backgroundColor: s.schedule === "unit" ? colors.primary : colors.champagne }} />
+                </View>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      {b.final_installment_date ? <KeyValue label={t("fin.finalInstallment")} value={formatDate(b.final_installment_date, lang)} /> : null}
+    </View>
+  );
+}
+
+/** How Darna labels every number: verified, seller-provided, estimate, unknown. */
+export function ProvenanceLegend() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.rows} testID="provenance-legend">
+      <T variant="caption" tone="muted">{t("fin.legendTitle")}</T>
+      <View style={styles.itemMeta}>
+        {(["verified", "seller_provided", "estimate", "unknown"] as Provenance[]).map((p) => (
+          <Badge
+            key={p}
+            label={t(`provenance.${p}`)}
+            tone={PROVENANCE_TONE[p]}
+            icon={p === "verified" ? "shield-checkmark" : p === "seller_provided" ? "person-outline" : p === "estimate" ? "analytics-outline" : "help-circle-outline"}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function SaleBreakdownView({ b }: { b: Schemas["SaleBreakdown"] }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  const { colors, radii } = useTheme();
   const hasEstimates = (toNumber(b.estimated_extra) ?? 0) > 0;
   const verifiedShare = toNumber(b.verified_share) ?? 0;
+  const installments = b.payment_mode === "installments";
   return (
     <View style={styles.wrap} testID="sale-breakdown">
-      <View style={[styles.hero, { backgroundColor: colors.primaryMuted, borderRadius: radii.lg }]}>
-        <T variant="label" tone="primary">{t("fin.initialCash")}</T>
-        <T variant="display" testID="initial-cash">{formatMoney(b.initial_cash_required, lang)}</T>
-        <T variant="caption" tone="muted">{t("fin.initialCashHelp")}</T>
-      </View>
+      <CashHero label={t("fin.initialCash")} value={formatMoney(b.initial_cash_required, lang)} help={t("fin.initialCashHelp")} testID="initial-cash" />
       <Warnings codes={b.warnings} />
-      <View style={styles.rows}>
-        <KeyValue label={t("fin.ownerCashPrice")} value={formatMoney(b.owner_cash_price, lang)} />
-        {b.payment_mode === "installments" ? (
-          <KeyValue label={t("fin.futureLiabilities")} value={formatMoney(b.future_liabilities, lang)} />
+      {installments ? (
+        <CompositionBar
+          atSigning={toNumber(b.initial_cash_required) ?? 0}
+          later={toNumber(b.future_liabilities) ?? 0}
+          total={toNumber(b.known_total_cost) ?? 0}
+          lang={lang}
+        />
+      ) : null}
+      <View style={styles.grid}>
+        <FinStat label={t("fin.ownerCashPrice")} value={formatMoney(b.owner_cash_price, lang)} />
+        {installments ? <FinStat label={t("fin.futureLiabilities")} value={formatMoney(b.future_liabilities, lang)} /> : null}
+        {(toNumber(b.overdue_total) ?? 0) > 0 ? <FinStat label={t("fin.overdueTotal")} value={formatMoney(b.overdue_total, lang)} tone="warning" /> : null}
+        <FinStat label={t("fin.pricePerSqm")} value={formatMoney(b.price_per_sqm, lang)} />
+        {b.owner_premium !== null && b.owner_premium !== undefined ? (
+          <FinStat label={t("fin.ownerPremium")} value={formatMoney(b.owner_premium, lang)} />
         ) : null}
-        {(toNumber(b.overdue_total) ?? 0) > 0 ? <KeyValue label={t("fin.overdueTotal")} value={formatMoney(b.overdue_total, lang)} /> : null}
-        <Divider />
+      </View>
+      <View style={styles.rows}>
         <KeyValue label={t("fin.knownTotal")} help={t("fin.knownTotalHelp")} value={formatMoney(b.known_total_cost, lang)} strong />
         {hasEstimates ? (
           <>
@@ -120,38 +257,16 @@ export function SaleBreakdownView({ b }: { b: Schemas["SaleBreakdown"] }) {
             <KeyValue label={t("fin.totalWithEstimates")} value={formatMoney(b.total_with_estimates, lang)} />
           </>
         ) : null}
-        <KeyValue label={t("fin.pricePerSqm")} value={formatMoney(b.price_per_sqm, lang)} tone="muted" />
-        {b.owner_premium !== null && b.owner_premium !== undefined ? (
-          <KeyValue label={t("fin.ownerPremium")} value={formatMoney(b.owner_premium, lang)} tone="muted" />
-        ) : null}
         {verifiedShare > 0 ? (
           <T variant="caption" tone="success">{t("fin.verifiedShare", { pct: formatPercent(verifiedShare, lang) })}</T>
         ) : null}
       </View>
 
-      {b.payment_mode === "installments" && b.schedule_summary.length ? (
-        <View style={styles.rows} testID="schedule">
-          <T variant="heading">{t("fin.schedule")}</T>
-          {b.next_installment ? (
-            <KeyValue
-              label={t("fin.nextInstallment")}
-              value={t("fin.nextInstallmentValue", { amount: formatMoney(b.next_installment.amount, lang), date: formatDate(b.next_installment.due_date, lang) })}
-            />
-          ) : null}
-          {b.final_installment_date ? <KeyValue label={t("fin.finalInstallment")} value={formatDate(b.final_installment_date, lang)} /> : null}
-          {b.schedule_summary.map((s) => (
-            <KeyValue
-              key={`${s.schedule}-${s.year}`}
-              label={new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en", { useGrouping: false }).format(s.year)}
-              help={t("fin.scheduleRow", { count: s.count, schedule: lineItemLabel(s.schedule, t) })}
-              value={formatMoney(s.total, lang)}
-            />
-          ))}
-        </View>
-      ) : null}
+      {installments && b.schedule_summary.length ? <ScheduleTimeline b={b} lang={lang} /> : null}
 
       <View style={styles.rows}>
         <T variant="heading">{t("fin.lineItems")}</T>
+        <ProvenanceLegend />
         {b.line_items.map((li, i) => (
           <React.Fragment key={`${li.code}-${i}`}>
             {i ? <Divider /> : null}
@@ -167,21 +282,17 @@ export function SaleBreakdownView({ b }: { b: Schemas["SaleBreakdown"] }) {
 export function RentBreakdownView({ b, minLeaseMonths }: { b: Schemas["RentBreakdown"]; minLeaseMonths?: number }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  const { colors, radii } = useTheme();
   const assumptions = b.assumptions.filter((a) => !a.startsWith("min_term_rent_total"));
   return (
     <View style={styles.wrap} testID="rent-breakdown">
-      <View style={[styles.hero, { backgroundColor: colors.primaryMuted, borderRadius: radii.lg }]}>
-        <T variant="label" tone="primary">{t("fin.moveIn")}</T>
-        <T variant="display" testID="move-in">{formatMoney(b.move_in_cash_required, lang)}</T>
-        <T variant="caption" tone="muted">{t("fin.moveInHelp")}</T>
-      </View>
+      <CashHero label={t("fin.moveIn")} value={formatMoney(b.move_in_cash_required, lang)} help={t("fin.moveInHelp")} testID="move-in" />
       <Warnings codes={b.warnings} />
+      <View style={styles.grid}>
+        <FinStat label={t("fin.monthly")} value={formatMoney(b.monthly_rent, lang)} />
+        <FinStat label={t("fin.advanceRent")} value={formatMoney(b.advance_rent, lang)} />
+        <FinStat label={t("fin.deposit")} value={formatMoney(b.security_deposit, lang)} help={t("fin.refundable_per_lease_terms")} />
+      </View>
       <View style={styles.rows}>
-        <KeyValue label={t("fin.monthly")} value={formatMoney(b.monthly_rent, lang)} />
-        <KeyValue label={t("fin.advanceRent")} value={formatMoney(b.advance_rent, lang)} />
-        <KeyValue label={t("fin.deposit")} help={t("fin.refundable_per_lease_terms")} value={formatMoney(b.security_deposit, lang)} />
-        <Divider />
         <KeyValue
           label={minLeaseMonths ? `${t("fin.minTermTotal")} · ${t("common.months", { count: minLeaseMonths })}` : t("fin.minTermTotal")}
           help={b.min_term_rent_assumes_increase ? t("fin.minTermIncrease") : undefined}
@@ -191,6 +302,7 @@ export function RentBreakdownView({ b, minLeaseMonths }: { b: Schemas["RentBreak
       </View>
       <View style={styles.rows}>
         <T variant="heading">{t("fin.lineItems")}</T>
+        <ProvenanceLegend />
         {b.line_items.map((li, i) => (
           <React.Fragment key={`${li.code}-${i}`}>
             {i ? <Divider /> : null}
@@ -229,8 +341,25 @@ export function PriceBreakdown({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 16 },
-  hero: { padding: 16, gap: 4 },
+  wrap: { gap: 20 },
+  hero: { padding: 20, gap: 6 },
+  heroHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  heroRule: { width: 20, height: 2, borderRadius: 1 },
+  // Amounts keep their own reading order inside RTL sentences.
+  ltrNum: { writingDirection: "auto" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  stat: { flexGrow: 1, flexBasis: "46%", padding: 14, gap: 2 },
+  bar: { height: 12, flexDirection: "row", overflow: "hidden" },
+  legend: { flexDirection: "row", gap: 16 },
+  legendItem: { flex: 1, flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  swatch: { width: 10, height: 10, borderRadius: 3, marginTop: 5 },
+  next: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderWidth: 1 },
+  tlRow: { flexDirection: "row", gap: 12 },
+  tlRail: { width: 12, alignItems: "center" },
+  tlDot: { width: 10, height: 10, borderRadius: 5, marginTop: 8 },
+  tlLine: { width: 2, flex: 1, marginTop: 4 },
+  tlHead: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  tlTrack: { height: 6, overflow: "hidden" },
   rows: { gap: 10 },
   item: { gap: 6, paddingVertical: 4 },
   itemHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },

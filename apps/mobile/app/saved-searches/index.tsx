@@ -93,7 +93,7 @@ function List() {
             <View style={styles.switchRow}>
               <Icon name={s.alerts_enabled ? "notifications" : "notifications-off-outline"} size={18} color={s.alerts_enabled ? colors.primary : colors.textMuted} />
               <T style={styles.flex}>{t("savedSearch.alerts")}</T>
-              <View style={Platform.OS === "web" ? styles.ltr : undefined}>
+              <View {...(Platform.OS === "web" ? ({ dir: "ltr" } as object) : {})}>
                 <Switch
                   value={s.alerts_enabled}
                   onValueChange={(v) => {
@@ -150,5 +150,4 @@ function List() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
-  ltr: { direction: "ltr" },
 });

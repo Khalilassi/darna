@@ -18,21 +18,23 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
+  // Brand assets are generated from packages/design-tokens/brand by scripts/brand-assets.mjs.
   ios: {
     bundleIdentifier: process.env.IOS_BUNDLE_ID ?? "com.darna.app", // placeholder: replace with the registered App ID
     supportsTablet: false,
   },
   android: {
     package: "com.darna.app", // placeholder: replace with the Play Console application id
-    adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#0B5345" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#073D43" },
   },
   web: { bundler: "metro", output: "single", favicon: "./assets/icon.png" },
   plugins: [
     "expo-router",
+    ["expo-splash-screen", { image: "./assets/splash-icon.png", imageWidth: 220, resizeMode: "contain", backgroundColor: "#073D43" }],
     "expo-secure-store",
     // Arabic is a first-class language: the native layout may flip to RTL.
     ["expo-localization", { supportsRTL: true }],
-    ["expo-notifications", { color: "#0B5345" }],
+    ["expo-notifications", { color: "#073D43" }],
     "@react-native-community/datetimepicker",
     [
       "expo-image-picker",

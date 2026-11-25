@@ -15,7 +15,7 @@ export default function TabsLayout() {
   const pendingForMe = (deals.data ?? []).filter((d) => d.latest_offer?.status === "pending" && d.latest_offer.made_by !== d.my_role).length;
   const icon = (name: IconName, active: IconName) =>
     function TabIcon({ color, focused }: { color: unknown; focused: boolean }) {
-      return <Icon name={focused ? active : name} color={String(color)} size={24} />;
+      return <Icon name={focused ? active : name} color={String(color)} size={23} />;
     };
   return (
     <Tabs
@@ -23,8 +23,9 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 60 },
-        tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.semibold, fontWeight: "normal" },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 64, paddingTop: 6 },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.semibold, fontWeight: "normal" },
+        tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
       <Tabs.Screen name="explore" options={{ title: t("tabs.explore"), tabBarIcon: icon("search-outline", "search") }} />

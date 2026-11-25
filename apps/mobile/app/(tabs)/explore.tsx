@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -9,8 +9,10 @@ import { errorMessage } from "../../src/api/errors";
 import { useCreateSavedSearch, useFavoriteIds, useNotifications, useProjects, useToggleFavorite } from "../../src/api/queries";
 import { useAuth } from "../../src/auth/AuthProvider";
 import {
-  Button, CompareBar, EmptyState, ErrorState, IconButton, ListingCard, LoadingState, Notice, Segmented, Select, T, TextField,
+  BrandMark, Button, CompareBar, EmptyState, ErrorState, Icon, IconButton, ListingCard, ListSkeleton, LoadingState, Notice, Segmented, Select, T, TextField,
+  type IconName,
 } from "../../src/components";
+import { useCompare } from "../../src/state/compare";
 import { SearchNameModal } from "../../src/features/SearchNameModal";
 import { describeFilters, toSearchFilters } from "../../src/lib/savedSearch";
 import { useLanguage } from "../../src/i18n/LanguageProvider";
@@ -24,6 +26,7 @@ export default function Explore() {
   const { lang } = useLanguage();
   const router = useRouter();
   const { colors, spacing } = useTheme();
+  const compare = useCompare();
   const { status } = useAuth();
   const { filters, setFilters } = useFilters();
   const projects = useProjects();
@@ -75,11 +78,60 @@ export default function Explore() {
     toggleFav.mutate({ id, on: !favIds.has(id) });
   };
 
+  const villaTypes = ["villa", "twin_house", "townhouse"] as const;
+  const isVillas = filters.property_type.length > 0 && filters.property_type.every((p) => (villaTypes as readonly string[]).includes(p));
+  const isApartments = filters.property_type.length > 0 && filters.property_type.every((p) => !(villaTypes as readonly string[]).includes(p));
+  const quick: { key: string; label: string; icon?: IconName; active: boolean; onPress: () => void; testID?: string }[] = [
+    {
+      key: "filters",
+      label: activeCount ? t("explore.filtersCount", { count: activeCount }) : t("explore.filters"),
+      icon: "options-outline",
+      active: activeCount > 0,
+      onPress: () => router.push("/filters"),
+      testID: "open-filters",
+    },
+    {
+      key: "inst",
+      label: t("explore.quickInstallments"),
+      active: filters.payment_mode === "installments",
+      onPress: () => setFilters((f) => ({ ...f, payment_mode: f.payment_mode === "installments" ? undefined : "installments" })),
+    },
+    {
+      key: "ready",
+      label: t("explore.quickReady"),
+      active: filters.delivery_status === "ready",
+      onPress: () => setFilters((f) => ({ ...f, delivery_status: f.delivery_status === "ready" ? undefined : "ready" })),
+    },
+    {
+      key: "apt",
+      label: t("explore.quickApartments"),
+      active: isApartments,
+      onPress: () => setFilters((f) => ({ ...f, property_type: isApartments ? [] : ["apartment", "duplex", "penthouse", "studio"] })),
+    },
+    {
+      key: "villa",
+      label: t("explore.quickVillas"),
+      active: isVillas,
+      onPress: () => setFilters((f) => ({ ...f, property_type: isVillas ? [] : [...villaTypes] })),
+    },
+    {
+      key: "market",
+      label: t("explore.market"),
+      icon: "stats-chart-outline",
+      active: false,
+      onPress: () => router.push(filters.purpose ? `/market?purpose=${filters.purpose}` : "/market"),
+      testID: "open-market",
+    },
+    { key: "save", label: t("savedSearch.save"), icon: "bookmark-outline", active: false, onPress: openSave, testID: "save-search" },
+  ];
+  const districts = useMemo(() => [...(project?.districts ?? [])].sort(naturalDistrict), [project]);
+
   const header = (
-    <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
+    <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
       <View style={styles.topRow}>
+        <BrandMark size={36} style={{ marginTop: 4 }} />
         <View style={{ flex: 1 }}>
-          <T tone="muted">{t("explore.greeting")}</T>
+          <T variant="caption" tone="muted">{t("explore.greeting")}</T>
           {projects.data && projects.data.length > 1 ? (
             <Select
               value={filters.project_id}
@@ -123,26 +175,34 @@ export default function Explore() {
         ]}
         testID="purpose-segment"
       />
-      <View style={styles.toolRow}>
-        <Button title={t("market.open")} icon="stats-chart-outline" variant="outline" size="sm" onPress={() => router.push(filters.purpose ? `/market?purpose=${filters.purpose}` : "/market")} style={{ flex: 1 }} testID="open-market" />
-        <Button title={t("savedSearch.save")} icon="bookmark-outline" variant="outline" size="sm" onPress={openSave} style={{ flex: 1 }} testID="save-search" />
-      </View>
+      {districts.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.bleed} accessibilityLabel={t("filters.district")}>
+          <QuickChip label={t("explore.allDistricts")} active={!filters.district_id} onPress={() => setFilters((f) => ({ ...f, district_id: undefined, group_code: undefined }))} />
+          {districts.map((d) => (
+            <QuickChip
+              key={d.id}
+              label={lang === "ar" ? d.name_ar : d.name_en}
+              active={filters.district_id === d.id}
+              onPress={() => setFilters((f) => ({ ...f, district_id: f.district_id === d.id ? undefined : d.id, group_code: undefined }))}
+              testID={`district-${d.code}`}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.bleed} accessibilityLabel={t("explore.quick")}>
+        {quick.map((c) => (
+          <QuickChip key={c.key} label={c.label} icon={c.icon} active={c.active} onPress={c.onPress} testID={c.testID} outlined />
+        ))}
+      </ScrollView>
       {savedName ? (
         <Notice tone="success" testID="search-saved">
           <T variant="caption">{t("savedSearch.savedAs", { name: savedName })}</T>
           <Button title={t("savedSearch.viewAll")} variant="ghost" size="sm" onPress={() => router.push("/saved-searches")} style={{ alignSelf: "flex-start" }} testID="view-saved-searches" />
         </Notice>
       ) : null}
-      <View style={styles.toolRow}>
-        <Button
-          title={activeCount ? t("explore.filtersCount", { count: activeCount }) : t("explore.filters")}
-          icon="options-outline"
-          variant={activeCount ? "secondary" : "outline"}
-          size="sm"
-          onPress={() => router.push("/filters")}
-          testID="open-filters"
-        />
-        <View style={{ flex: 1 }}>
+      <View style={[styles.toolRow, { marginTop: spacing.xs }]}>
+        {query.isSuccess ? <T variant="title" testID="results-count">{t("explore.results", { count: total })}</T> : <View />}
+        <View style={{ minWidth: 168 }}>
           <Select<SortKey>
             value={filters.sort}
             onChange={(v) => v && setFilters((f) => ({ ...f, sort: v }))}
@@ -153,18 +213,15 @@ export default function Explore() {
           />
         </View>
       </View>
-      {query.isSuccess ? (
-        <View style={styles.toolRow}>
-          <T variant="heading" testID="results-count">{t("explore.results", { count: total })}</T>
-          {activeCount ? (
-            <Button
-              title={t("explore.clearFilters")}
-              variant="ghost"
-              size="sm"
-              onPress={() => setFilters(emptyFilters({ project_id: filters.project_id, purpose: filters.purpose, sort: filters.sort, q: filters.q }))}
-            />
-          ) : null}
-        </View>
+      {activeCount ? (
+        <Button
+          title={t("explore.clearFilters")}
+          variant="ghost"
+          size="sm"
+          icon="close-circle-outline"
+          style={{ alignSelf: "flex-start" }}
+          onPress={() => setFilters(emptyFilters({ project_id: filters.project_id, purpose: filters.purpose, sort: filters.sort, q: filters.q }))}
+        />
       ) : null}
     </View>
   );
@@ -174,7 +231,7 @@ export default function Explore() {
       <FlatList
         data={items}
         keyExtractor={(l) => l.id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: 96 }}
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.xl, paddingBottom: 112 }}
         ListHeaderComponent={header}
         renderItem={({ item }) => (
           <ListingCard
@@ -182,6 +239,8 @@ export default function Explore() {
             onPress={() => router.push(`/listing/${item.id}`)}
             favorite={favIds.has(item.id)}
             onToggleFavorite={() => onFavorite(item.id)}
+            compared={compare.has(item.id)}
+            onToggleCompare={() => compare.toggle(item.id)}
           />
         )}
         onEndReachedThreshold={0.5}
@@ -189,7 +248,7 @@ export default function Explore() {
         refreshControl={<RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} tintColor={colors.primary} />}
         ListEmptyComponent={
           query.isPending || projects.isPending ? (
-            <LoadingState />
+            <ListSkeleton count={2} />
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => void query.refetch()} />
           ) : projects.isError ? (
@@ -236,8 +295,47 @@ export default function Explore() {
   );
 }
 
+/** Natural district order: B1, B2 … B15, then V1 … V4, then named areas (e.g. Privado). */
+function naturalDistrict(a: { code: string }, b: { code: string }) {
+  const parse = (c: string) => {
+    const m = /^([A-Za-z]+)(\d+)$/.exec(c);
+    return m ? { p: m[1], n: Number(m[2]) } : { p: `~${c}`, n: 0 };
+  };
+  const x = parse(a.code), y = parse(b.code);
+  return x.p === y.p ? x.n - y.n : x.p < y.p ? -1 : 1;
+}
+
+/** Pill filter chip used in the horizontal quick-filter and district rows. */
+function QuickChip({ label, icon, active, onPress, outlined, testID }: { label: string; icon?: IconName; active: boolean; onPress: () => void; outlined?: boolean; testID?: string }) {
+  const { colors, radii } = useTheme();
+  const fg = active ? colors.onPrimary : colors.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          borderRadius: radii.pill,
+          backgroundColor: active ? colors.primary : outlined ? colors.surface : colors.surfaceMuted,
+          borderColor: active ? colors.primary : outlined ? colors.border : "transparent",
+          opacity: pressed ? 0.8 : 1,
+        },
+      ]}
+    >
+      {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      <T variant="label" style={{ color: fg, fontSize: 13 }} numberOfLines={1}>{label}</T>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  chips: { gap: 8, paddingHorizontal: 16 },
+  bleed: { marginHorizontal: -16, flexGrow: 0 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, minHeight: 38, borderWidth: 1 },
   topRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 10, justifyContent: "space-between" },
   dot: { position: "absolute", top: 8, end: 8, width: 10, height: 10, borderRadius: 5 },

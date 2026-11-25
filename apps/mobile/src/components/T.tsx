@@ -3,8 +3,8 @@ import { StyleSheet, Text, type TextProps, type TextStyle } from "react-native";
 import { fontByWeight, fonts, type FontWeight } from "@darna/design-tokens";
 import { useTheme } from "../theme";
 
-export type Tone = "default" | "muted" | "primary" | "accent" | "danger" | "warning" | "success" | "info" | "inverse" | "onPrimary";
-type Variant = "display" | "title" | "heading" | "body" | "bodyStrong" | "caption" | "label" | "price";
+export type Tone = "default" | "muted" | "primary" | "accent" | "danger" | "warning" | "success" | "info" | "inverse" | "onPrimary" | "onBrand" | "champagne";
+type Variant = keyof ReturnType<typeof useTheme>["typography"];
 
 export interface TProps extends TextProps {
   variant?: Variant;
@@ -27,6 +27,8 @@ export function T({ variant = "body", tone = "default", center, style, ...rest }
     info: colors.info,
     inverse: colors.textInverse,
     onPrimary: colors.onPrimary,
+    onBrand: colors.onBrandSurface,
+    champagne: colors.champagne,
   }[tone];
   const merged = [typography[variant] as TextStyle, { color }, center ? ({ textAlign: "center" } as const) : null, style];
   return <Text {...rest} style={[merged, fontFor(StyleSheet.flatten(merged)?.fontWeight)]} />;
