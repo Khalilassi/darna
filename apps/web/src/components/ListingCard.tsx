@@ -28,7 +28,7 @@ export function ListingCard({ l, locale, t }: { l: Card; locale: Locale; t: Dict
             {formatEGP(price, locale)}
             {isRent && <span className="per"> {t.listings.perMonth}</span>}
           </p>
-          <h3 className="listing-title">{l.title}</h3>
+          <h3 className="listing-title" dir="auto">{l.title}</h3>
           <p className="muted small">
             {district} · {project}
           </p>

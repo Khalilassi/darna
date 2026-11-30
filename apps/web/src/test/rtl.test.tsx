@@ -9,14 +9,14 @@ const params = (locale: string) => Promise.resolve({ locale });
 describe("locale layout", () => {
   it("renders Arabic with dir=rtl and lang=ar", async () => {
     const html = renderToStaticMarkup(await LocaleLayout({ children: <p>x</p>, params: params("ar") }));
-    expect(html).toMatch(/<html lang="ar" dir="rtl">/);
+    expect(html).toMatch(/<html lang="ar" dir="rtl"[^>]*>/);
     expect(html).toContain("دارنا");
     expect(html).toContain('href="/en"'); // language switch to English
   });
 
   it("renders English left-to-right", async () => {
     const html = renderToStaticMarkup(await LocaleLayout({ children: <p>x</p>, params: params("en") }));
-    expect(html).toMatch(/<html lang="en" dir="ltr">/);
+    expect(html).toMatch(/<html lang="en" dir="ltr"[^>]*>/);
   });
 
   it("emits hreflang alternates for both languages", async () => {
@@ -29,7 +29,7 @@ describe("locale layout", () => {
 describe("Arabic landing page", () => {
   it("shows Arabic content, coming-soon store badges (no links) and the independence disclaimer", async () => {
     render(await Landing({ params: params("ar") }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("بيوت مباشرة من ملاك موثقين");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("من المالك مباشرة");
     expect(screen.getAllByText("قريباً")).toHaveLength(2);
     expect(screen.queryByRole("link", { name: /App Store|Google Play/ })).not.toBeInTheDocument();
     expect(screen.getByText(/الحالات سجلات وليست نقلاً قانونياً/, { selector: "strong" })).toBeInTheDocument();

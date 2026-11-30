@@ -1,6 +1,8 @@
 import { createApiClient, unwrap, type Schemas } from "@darna/api-client";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
+).replace(/\/$/, "");
 
 export type ListingCard = Schemas["ListingCard"];
 export type ListingDetail = Schemas["ListingDetail"];
@@ -9,21 +11,34 @@ export type RentBreakdown = Schemas["RentBreakdown"];
 export type LineItem = Schemas["LineItem"];
 export type Provenance = Schemas["Provenance"];
 
-export type Result<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
+export type Result<T> =
+  { ok: true; data: T } | { ok: false; status: number; message: string };
 
 const client = createApiClient({ baseUrl: API_URL });
 const TIMEOUT_MS = 6000;
 
-async function attempt<T>(fn: () => Promise<{ data?: T; error?: unknown; response: Response }>): Promise<Result<T>> {
+async function attempt<T>(
+  fn: () => Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<Result<T>> {
   try {
     return { ok: true, data: unwrap(await fn()) };
   } catch (e) {
-    const status = typeof (e as { status?: unknown }).status === "number" ? (e as { status: number }).status : 0;
-    return { ok: false, status, message: e instanceof Error ? e.message : "unavailable" };
+    const status =
+      typeof (e as { status?: unknown }).status === "number"
+        ? (e as { status: number }).status
+        : 0;
+    return {
+      ok: false,
+      status,
+      message: e instanceof Error ? e.message : "unavailable",
+    };
   }
 }
 
+export type Project = Schemas["ProjectOut"];
+
 export interface BrowseQuery {
+  project_id?: string;
   purpose?: "sale" | "rent";
   sort?: "newest" | "price_asc" | "price_desc" | "area_desc";
   page?: number;
@@ -41,6 +56,13 @@ export function fetchListings(query: BrowseQuery, locale = "en") {
   );
 }
 
+/** Active communities (projects) with their districts. */
+export function fetchProjects() {
+  return attempt(() =>
+    client.GET("/projects", { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+  );
+}
+
 export function fetchListing(id: string, locale = "en") {
   return attempt(() =>
     client.GET("/listings/{listing_id}", {
@@ -51,5 +73,6 @@ export function fetchListing(id: string, locale = "en") {
   );
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID_RE.test(s);

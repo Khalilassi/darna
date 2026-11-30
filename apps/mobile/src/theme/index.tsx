@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useColorScheme } from "react-native";
-import { dark, light, radii, shadow, spacing, typography, type ColorScheme } from "@darna/design-tokens";
+import { useColorScheme, type ViewStyle } from "react-native";
+import { dark, elevation, light, motion, radii, shadow, spacing, typography, type ColorScheme } from "@darna/design-tokens";
 import { kv } from "../lib/storage";
 
 export type ThemePref = "system" | "light" | "dark";
@@ -12,7 +12,9 @@ export interface Theme {
   spacing: typeof spacing;
   radii: typeof radii;
   typography: typeof typography;
-  shadow: typeof shadow;
+  shadow: { card: ViewStyle };
+  elevation: typeof elevation;
+  motion: typeof motion;
 }
 
 interface ThemeCtx extends Theme {
@@ -26,7 +28,10 @@ const makeTheme = (scheme: "light" | "dark"): Theme => ({
   spacing,
   radii,
   typography,
-  shadow,
+  // Dark mode separates layers with borders and lighter surfaces; shadows are invisible there.
+  shadow: scheme === "dark" ? { card: elevation.none } : shadow,
+  elevation,
+  motion,
 });
 
 const Ctx = createContext<ThemeCtx | null>(null);

@@ -104,7 +104,7 @@ function Categories() {
                 <T variant="caption" tone="muted">{t(`notifPrefs.categories.${c}.description`)}</T>
               </View>
               {/* react-native-web mispositions the Switch thumb under dir="rtl"; native handles RTL itself. */}
-              <View style={Platform.OS === "web" ? styles.ltr : undefined}>
+              <View {...(Platform.OS === "web" ? ({ dir: "ltr" } as object) : {})}>
               <Switch
                 value={on}
                 onValueChange={(v) => toggle(c, v)}
@@ -128,5 +128,4 @@ function Categories() {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
   text: { flex: 1, gap: 2 },
-  ltr: { direction: "ltr" },
 });

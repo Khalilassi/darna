@@ -7,6 +7,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@darna/api-client";
+import { fonts, light } from "@darna/design-tokens";
+import {
+  useFonts,
+  IBMPlexSansArabic_400Regular,
+  IBMPlexSansArabic_500Medium,
+  IBMPlexSansArabic_600SemiBold,
+  IBMPlexSansArabic_700Bold,
+} from "@expo-google-fonts/ibm-plex-sans-arabic";
 import { AuthProvider, useAuth } from "../src/auth/AuthProvider";
 import { initI18n } from "../src/i18n";
 import { applyDirection } from "../src/i18n/direction";
@@ -28,6 +36,13 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const [lang, setLang] = useState<Language | null>(null);
+  // Brand font for every screen; if loading fails we still render (system font fallback) rather than block.
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
+    IBMPlexSansArabic_700Bold,
+  });
   useEffect(() => {
     void detectInitialLanguage().then((l) => {
       initI18n(l);
@@ -37,7 +52,7 @@ export default function RootLayout() {
       setLang(l);
     });
   }, []);
-  if (!lang) return <View style={{ flex: 1, backgroundColor: "#F8F6F2" }} />;
+  if (!lang || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: light.background }} />;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -72,9 +87,10 @@ function Navigation() {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
+          // Headers sit on the page colour (no bar), so screens read as one calm surface.
+          headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontWeight: "600" },
+          headerTitleStyle: { fontFamily: fonts.semibold, fontWeight: "normal", fontSize: 17 },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.background },

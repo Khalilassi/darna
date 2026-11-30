@@ -12,10 +12,11 @@ const LANG_KEY = "darna.lang";
 export async function detectInitialLanguage(): Promise<Language> {
   const stored = await kv.get(LANG_KEY);
   if (stored === "ar" || stored === "en") return stored;
+  // Arabic-first product: Arabic unless the device is explicitly set to English.
   try {
-    return getLocales()[0]?.languageCode === "ar" ? "ar" : "en";
+    return getLocales()[0]?.languageCode === "en" ? "en" : "ar";
   } catch {
-    return "en";
+    return "ar";
   }
 }
 

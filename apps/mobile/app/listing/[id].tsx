@@ -8,7 +8,7 @@ import type { Schemas } from "@darna/api-client";
 import { useListing, useToggleFavorite } from "../../src/api/queries";
 import { useAuth } from "../../src/auth/AuthProvider";
 import {
-  Badge, Button, Card, Divider, ErrorState, Icon, IconButton, LoadingState, Notice, PriceBreakdown, Row, Section, T,
+  Badge, Button, Card, Divider, ErrorState, Icon, IconButton, LoadingState, Notice, PriceBreakdown, Row, Section, T, type IconName,
 } from "../../src/components";
 import { CashComparisonTool } from "../../src/features/CashComparison";
 import { PriceHistorySection } from "../../src/features/PriceHistory";
@@ -47,7 +47,7 @@ function Gallery({ photos, title }: { photos: Detail["photos"]; title: string })
   const { lang } = useLanguage();
   const [index, setIndex] = useState(0);
   const w = Math.min(width, 900);
-  const h = Math.round(w * 0.72);
+  const h = Math.round(w * 0.8);
   if (!photos.length)
     return (
       <View style={[styles.noPhotos, { height: h * 0.7, backgroundColor: colors.surfaceMuted }]}>
@@ -77,6 +77,13 @@ function Gallery({ photos, title }: { photos: Detail["photos"]; title: string })
           />
         ))}
       </ScrollView>
+      {photos.length > 1 ? (
+        <View style={styles.dots} pointerEvents="none">
+          {photos.slice(0, 8).map((p, i) => (
+            <View key={p.id} style={[styles.dotItem, { backgroundColor: i === index ? colors.photoControlBg : "rgba(255,255,255,0.5)", width: i === index ? 18 : 6 }]} />
+          ))}
+        </View>
+      ) : null}
       <View style={styles.counter}>
         <Badge tone="dark" label={t("listing.photoCount", { index: formatNumber(index + 1, lang), total: formatNumber(photos.length, lang) })} icon="images-outline" />
       </View>
@@ -84,12 +91,29 @@ function Gallery({ photos, title }: { photos: Detail["photos"]; title: string })
   );
 }
 
-function Spec({ label, value }: { label: string; value: string }) {
+function Spec({ label, value, icon }: { label: string; value: string; icon: IconName }) {
   const { colors, radii } = useTheme();
   return (
     <View style={[styles.spec, { backgroundColor: colors.surface, borderRadius: radii.md, borderColor: colors.border }]}>
+      <Icon name={icon} size={18} color={colors.primary} />
       <T variant="caption" tone="muted">{label}</T>
       <T variant="bodyStrong">{value}</T>
+    </View>
+  );
+}
+
+/** One verification fact: what Darna checked (or has not), stated plainly. */
+function TrustRow({ ok, title, body, icon, testID }: { ok: boolean; title: string; body: string; icon: IconName; testID?: string }) {
+  const { colors, radii } = useTheme();
+  return (
+    <View style={styles.trustRow} testID={testID}>
+      <View style={[styles.trustIcon, { borderRadius: radii.md, backgroundColor: ok ? colors.primaryMuted : colors.surfaceMuted }]}>
+        <Icon name={icon} size={20} color={ok ? colors.verified : colors.textMuted} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T variant="bodyStrong" tone={ok ? "primary" : "default"}>{title}</T>
+        <T variant="caption" tone="muted">{body}</T>
+      </View>
     </View>
   );
 }
@@ -99,7 +123,7 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
   const { lang } = useLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors, radii, spacing } = useTheme();
+  const { colors, radii, spacing, elevation } = useTheme();
   const { status } = useAuth();
   const compare = useCompare();
   const fav = useToggleFavorite();
@@ -113,17 +137,17 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
   const accepting = l.status === "active";
   const notify = (msg: string) => (Platform.OS === "web" ? globalThis.alert?.(msg) : Alert.alert(msg));
 
-  const specs: [string, string][] = [
-    [t("listing.type"), t(`enum.propertyType.${l.property_type}`)],
-    [t("listing.bedrooms"), formatNumber(l.bedrooms, lang)],
-    [t("listing.bathrooms"), formatNumber(l.bathrooms, lang)],
-    [t("listing.builtArea"), formatArea(l.area_sqm, lang)],
-    ...(l.garden_sqm ? [[t("listing.garden"), formatArea(l.garden_sqm, lang)] as [string, string]] : []),
-    ...(l.floor !== null ? [[t("listing.floor"), l.floor === 0 ? t("listing.groundFloor") : formatNumber(l.floor, lang)] as [string, string]] : []),
-    [t("listing.finishing"), t(`enum.finishing.${l.finishing}`)],
-    [t("listing.delivery"), t(`enum.delivery.${l.delivery_status}`)],
-    ...(l.orientation ? [[t("listing.orientation"), t(`enum.orientation.${l.orientation}`)] as [string, string]] : []),
-    ...(l.furnished !== null ? [[t("listing.furnished"), l.furnished ? t("common.yes") : t("common.no")] as [string, string]] : []),
+  const specs: [string, string, IconName][] = [
+    [t("listing.type"), t(`enum.propertyType.${l.property_type}`), "home-outline"],
+    [t("listing.bedrooms"), formatNumber(l.bedrooms, lang), "bed-outline"],
+    [t("listing.bathrooms"), formatNumber(l.bathrooms, lang), "water-outline"],
+    [t("listing.builtArea"), formatArea(l.area_sqm, lang), "resize-outline"],
+    ...(l.garden_sqm ? [[t("listing.garden"), formatArea(l.garden_sqm, lang), "leaf-outline"] as [string, string, IconName]] : []),
+    ...(l.floor !== null ? [[t("listing.floor"), l.floor === 0 ? t("listing.groundFloor") : formatNumber(l.floor, lang), "layers-outline"] as [string, string, IconName]] : []),
+    [t("listing.finishing"), t(`enum.finishing.${l.finishing}`), "color-palette-outline"],
+    [t("listing.delivery"), t(`enum.delivery.${l.delivery_status}`), "key-outline"],
+    ...(l.orientation ? [[t("listing.orientation"), t(`enum.orientation.${l.orientation}`), "compass-outline"] as [string, string, IconName]] : []),
+    ...(l.furnished !== null ? [[t("listing.furnished"), l.furnished ? t("common.yes") : t("common.no"), "cube-outline"] as [string, string, IconName]] : []),
   ];
 
   return (
@@ -132,13 +156,13 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
         <View>
           <Gallery photos={l.photos} title={l.title} />
           <View style={[styles.overlay, { top: insets.top + 8 }]}>
-            <IconButton icon="chevron-back" label={t("listing.back")} background="rgba(255,255,255,0.92)" color="#1E1C18" onPress={() => (router.canGoBack() ? router.back() : router.replace("/explore"))} />
+            <IconButton icon="chevron-back" label={t("listing.back")} background={colors.photoControlBg} color={colors.photoControlFg} onPress={() => (router.canGoBack() ? router.back() : router.replace("/explore"))} />
             <Row>
               <IconButton
                 icon={compare.has(l.id) ? "git-compare" : "git-compare-outline"}
                 label={compare.has(l.id) ? t("listing.inCompare") : t("listing.addCompare")}
-                background="rgba(255,255,255,0.92)"
-                color="#1E1C18"
+                background={colors.photoControlBg}
+                color={colors.photoControlFg}
                 onPress={() => {
                   if (!compare.toggle(l.id)) notify(t("listing.compareFull"));
                 }}
@@ -148,8 +172,8 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
                 <IconButton
                   icon={l.is_favorite ? "heart" : "heart-outline"}
                   label={l.is_favorite ? t("listing.unfavorite") : t("listing.favorite")}
-                  background="rgba(255,255,255,0.92)"
-                  color={l.is_favorite ? colors.danger : "#1E1C18"}
+                  background={colors.photoControlBg}
+                  color={l.is_favorite ? colors.danger : colors.photoControlFg}
                   onPress={requireAuth(() => fav.mutate({ id: l.id, on: !l.is_favorite }, { onSettled: refetch }))}
                   testID="toggle-favorite"
                 />
@@ -159,48 +183,59 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
         </View>
 
         <View style={{ padding: spacing.lg, gap: spacing.xl, maxWidth: 900, width: "100%", alignSelf: "center" }}>
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: 10 }}>
             <Row wrap>
               <Badge label={t(`enum.purpose.${l.purpose}`)} tone="primary" />
               {l.status === "under_offer" ? <Badge label={t("listing.underOffer")} tone="warning" /> : null}
               {l.featured ? <Badge label={t("listing.featured")} tone="featured" icon="megaphone-outline" /> : null}
             </Row>
-            {isSale && l.sale_cash_price ? (
-              <View>
-                <T variant="caption" tone="muted">{t("listing.cashPrice")}</T>
-                <T variant="display" testID="detail-price">{formatMoney(l.sale_cash_price, lang)}</T>
-                {l.sale_price_per_sqm ? <T tone="muted">{t("listing.perSqm", { value: formatMoney(l.sale_price_per_sqm, lang) })}</T> : null}
-              </View>
-            ) : null}
-            {isRent && l.monthly_rent ? (
-              <View>
-                <T variant="caption" tone="muted">{t("listing.monthlyRent")}</T>
-                <T variant={isSale ? "title" : "display"} testID="detail-rent">{`${formatMoney(l.monthly_rent, lang)} ${t("common.perMonth")}`}</T>
-              </View>
-            ) : null}
-            <T variant="title">{l.title}</T>
+            <T variant="display" accessibilityRole="header">{l.title}</T>
             <Row>
               <Icon name="location-outline" size={16} color={colors.textMuted} />
               <T tone="muted" style={{ flex: 1 }}>{`${district} · ${t("listing.group", { code: localizeDigits(l.group_code, lang) })} · ${project}`}</T>
             </Row>
-            <Row wrap>
-              {l.owner_verified ? (
-                <Badge label={t("listing.verifiedOwner")} tone="verified" icon="shield-checkmark" testID="detail-owner-verified" />
-              ) : (
-                <Badge label={t("listing.ownerNotVerified")} tone="neutral" icon="shield-outline" />
-              )}
-              {l.financials_verified ? (
-                <Badge label={t("listing.financialsVerified")} tone="verified" icon="document-text" />
-              ) : (
-                <Badge label={t("listing.sellerProvided")} tone="neutral" icon="document-text-outline" />
-              )}
-            </Row>
             {l.featured ? <T variant="caption" tone="muted">{t("listing.featuredHelp")}</T> : null}
           </View>
 
-          <Section title={t("listing.specs")}>
+          <Card>
+            {isSale && l.sale_cash_price ? (
+              <View>
+                <T variant="caption" tone="muted">{t("listing.cashPrice")}</T>
+                <T variant="display" tone="primary" testID="detail-price">{formatMoney(l.sale_cash_price, lang)}</T>
+                {l.sale_price_per_sqm ? <T variant="caption" tone="muted">{t("listing.perSqm", { value: formatMoney(l.sale_price_per_sqm, lang) })}</T> : null}
+              </View>
+            ) : null}
+            {isSale && isRent ? <Divider /> : null}
+            {isRent && l.monthly_rent ? (
+              <View>
+                <T variant="caption" tone="muted">{t("listing.monthlyRent")}</T>
+                <T variant={isSale ? "title" : "display"} tone="primary" testID="detail-rent">{`${formatMoney(l.monthly_rent, lang)} ${t("common.perMonth")}`}</T>
+              </View>
+            ) : null}
+          </Card>
+
+          <Section title={t("listing.trustTitle")}>
+            <Card>
+              <TrustRow
+                ok={l.owner_verified}
+                icon={l.owner_verified ? "shield-checkmark" : "shield-outline"}
+                title={l.owner_verified ? t("listing.verifiedOwner") : t("listing.ownerNotVerified")}
+                body={l.owner_verified ? t("listing.ownerVerifiedBody") : t("listing.ownerNotVerifiedBody")}
+                testID={l.owner_verified ? "detail-owner-verified" : undefined}
+              />
+              <Divider />
+              <TrustRow
+                ok={l.financials_verified}
+                icon={l.financials_verified ? "document-text" : "document-text-outline"}
+                title={l.financials_verified ? t("listing.financialsVerified") : t("listing.sellerProvided")}
+                body={l.financials_verified ? t("listing.finVerifiedBody") : t("listing.sellerProvidedBody")}
+              />
+            </Card>
+          </Section>
+
+          <Section title={t("listing.keyFacts")}>
             <View style={styles.specGrid}>
-              {specs.map(([k, v]) => <Spec key={k} label={k} value={v} />)}
+              {specs.map(([k, v, ic]) => <Spec key={k} label={k} value={v} icon={ic} />)}
             </View>
             <Notice tone="neutral" icon="lock-closed-outline">{t("listing.privacyNote")}</Notice>
           </Section>
@@ -211,8 +246,15 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
             </Section>
           ) : null}
 
-          <Section title={t("fin.title")}>
-            <T variant="caption" tone="muted">{isSale ? t("fin.saleSubtitle") : t("fin.rentSubtitle")}</T>
+          <Section>
+            <View style={{ gap: 4 }}>
+              <Row gap={8}>
+                <View style={{ width: 20, height: 2, borderRadius: 1, backgroundColor: colors.champagne }} />
+                <T variant="overline" tone="accent">{t("fin.intelligence")}</T>
+              </Row>
+              <T variant="title" accessibilityRole="header">{t("fin.title")}</T>
+              <T variant="caption" tone="muted">{isSale ? t("fin.saleSubtitle") : t("fin.rentSubtitle")}</T>
+            </View>
             <View style={[styles.finCard, { backgroundColor: colors.surface, borderRadius: radii.lg, borderColor: colors.border }]}>
               <PriceBreakdown sale={l.sale_breakdown} rent={l.rent_breakdown} minLeaseMonths={l.rent_terms?.min_lease_months} />
             </View>
@@ -264,7 +306,7 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
         </View>
       </ScrollView>
 
-      <View style={[styles.actions, { paddingBottom: insets.bottom + 12, backgroundColor: colors.surface, borderTopColor: colors.border }]}>
+      <View style={[styles.actions, elevation.floating, { paddingBottom: insets.bottom + 12, backgroundColor: colors.surface, borderTopColor: colors.border }]}>
         {l.is_owner ? (
           <>
             <T variant="caption" tone="muted" center>{t("listing.yourListing")}</T>
@@ -314,10 +356,14 @@ function ListingView({ l, refetch }: { l: Detail; refetch: () => void }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   noPhotos: { alignItems: "center", justifyContent: "center", gap: 8 },
-  counter: { position: "absolute", bottom: 12, end: 12 },
+  counter: { position: "absolute", bottom: 14, end: 14 },
+  dots: { position: "absolute", bottom: 22, alignSelf: "center", flexDirection: "row", gap: 6 },
+  dotItem: { height: 6, borderRadius: 3 },
+  trustRow: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  trustIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   overlay: { position: "absolute", start: 12, end: 12, flexDirection: "row", justifyContent: "space-between" },
   specGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  spec: { minWidth: "30%", flexGrow: 1, padding: 12, gap: 2, borderWidth: StyleSheet.hairlineWidth },
+  spec: { minWidth: "30%", flexBasis: "30%", flexGrow: 1, padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth },
   finCard: { padding: 16, borderWidth: StyleSheet.hairlineWidth },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   actions: { position: "absolute", start: 0, end: 0, bottom: 0, padding: 12, paddingHorizontal: 16, gap: 10, borderTopWidth: StyleSheet.hairlineWidth },

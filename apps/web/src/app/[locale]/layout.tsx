@@ -7,6 +7,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { alternates, dirOf, getDict, isLocale, LOCALES, SITE_URL } from "@/lib/i18n";
 import { themeCss } from "@/lib/theme";
 import "../globals.css";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
+
+// Brand typeface (Arabic + Latin), self-hosted by next/font at build time.
+const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-brand" });
+
 
 export const dynamicParams = false;
 
@@ -42,7 +47,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   return (
-    <html lang={locale} dir={dirOf(locale)}>
+    <html lang={locale} dir={dirOf(locale)} className={plex.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       </head>

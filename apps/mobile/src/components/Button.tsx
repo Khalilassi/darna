@@ -4,7 +4,7 @@ import { useTheme } from "../theme";
 import { Icon, type IconName } from "./Icon";
 import { T } from "./T";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "champagne" | "onBrand";
 
 export interface ButtonProps {
   title: string;
@@ -31,8 +31,11 @@ export function Button({
     outline: { bg: "transparent", pressed: colors.surfaceMuted, fg: colors.text, border: colors.border },
     ghost: { bg: "transparent", pressed: colors.surfaceMuted, fg: colors.primary, border: "transparent" },
     danger: { bg: colors.dangerMuted, pressed: colors.border, fg: colors.danger, border: colors.dangerMuted },
+    // On teal hero surfaces: champagne fill (primary) and ivory outline (secondary).
+    champagne: { bg: colors.champagne, pressed: "#CDA96C", fg: "#052D31", border: colors.champagne },
+    onBrand: { bg: "transparent", pressed: "rgba(247,245,239,0.12)", fg: colors.onBrandSurface, border: "rgba(247,245,239,0.45)" },
   }[variant];
-  const height = { sm: 40, md: 48, lg: 56 }[size];
+  const height = { sm: 40, md: 50, lg: 56 }[size];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -54,7 +57,7 @@ export function Button({
           borderRadius: radii.pill,
           backgroundColor: pressed && !inactive ? palette.pressed : palette.bg,
           borderColor: palette.border,
-          paddingHorizontal: size === "sm" ? 14 : 20,
+          paddingHorizontal: size === "sm" ? 14 : 22,
           opacity: disabled ? 0.45 : 1,
         },
         fullWidth && styles.full,

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { fonts } from "@darna/design-tokens";
 import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { useTheme } from "../theme";
+import { Icon, type IconName } from "./Icon";
 import { T } from "./T";
 
 export interface TextFieldProps extends Omit<TextInputProps, "style"> {
@@ -11,9 +13,11 @@ export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   optional?: boolean;
   optionalLabel?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Leading icon inside the field (e.g. search). */
+  icon?: IconName;
 }
 
-export function TextField({ label, error, hint, suffix, optional, optionalLabel, multiline, containerStyle, ...rest }: TextFieldProps) {
+export function TextField({ label, error, hint, suffix, optional, optionalLabel, multiline, containerStyle, icon, ...rest }: TextFieldProps) {
   const { colors, radii } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -35,6 +39,7 @@ export function TextField({ label, error, hint, suffix, optional, optionalLabel,
           },
         ]}
       >
+        {icon ? <View style={styles.icon}><Icon name={icon} size={20} color={focused ? colors.primary : colors.textMuted} /></View> : null}
         <TextInput
           {...rest}
           multiline={multiline}
@@ -65,6 +70,7 @@ const styles = StyleSheet.create({
   wrap: { gap: 6 },
   labelRow: { flexDirection: "row", justifyContent: "space-between" },
   box: { borderWidth: 1, flexDirection: "row", alignItems: "center", paddingHorizontal: 14 },
-  input: { flex: 1, fontSize: 16, paddingVertical: 12, minHeight: 44 },
+  input: { flex: 1, fontSize: 16, paddingVertical: 12, minHeight: 48, fontFamily: fonts.regular },
   suffix: { marginStart: 8 },
+  icon: { marginEnd: 10 },
 });

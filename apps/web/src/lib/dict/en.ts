@@ -1,19 +1,30 @@
 const en = {
   meta: {
-    title: "Darna — Homes direct from verified owners in Madinaty",
+    title: "Darna — Homes direct from verified owners in Madinaty, Al Rehab and TMG communities",
     description:
-      "Buy or rent directly from verified owners in Madinaty, New Cairo. No brokers, transparent true cost, and a guided transaction workspace.",
-    listingsTitle: "Homes for sale and rent in Madinaty",
-    listingsDescription: "Browse owner-direct listings in Madinaty with transparent pricing and verified owners.",
+      "Buy or rent directly from verified owners in Madinaty, Al Rehab, Noor, Celia and SouthMED. No brokers, transparent true cost, and a guided transaction workspace.",
+    listingsTitle: "Homes for sale and rent in Madinaty, Al Rehab and TMG communities",
+    listingsDescription: "Browse owner-direct listings in Madinaty, Al Rehab, Noor, Celia and SouthMED with transparent pricing and verified owners.",
   },
   nav: { home: "Home", listings: "Browse homes", how: "How it works", trust: "Trust", faq: "FAQ", getApp: "Get the app", switchLang: "العربية", skip: "Skip to content" },
   hero: {
-    eyebrow: "Madinaty · New Cairo",
-    title: "Homes direct from verified owners.",
+    eyebrow: "Madinaty · Al Rehab · Noor · Celia · SouthMED",
+    title: "Your home. Direct from the owner.",
+    photoAlt: "Residential buildings around a landscaped garden in Madinaty",
     subtitle:
       "Darna connects buyers and tenants with property owners — no brokers in between. See the true cost up front, know what is verified, and move from first message to signed contract in one workspace.",
     ctaBrowse: "Browse homes",
     ctaApp: "Get the app",
+    facts: [
+      { value: "0%", label: "Broker commission" },
+      { value: "100%", label: "Listings from owners" },
+      { value: "1", label: "Workspace from offer to contract" },
+    ],
+  },
+  latest: {
+    title: "Latest homes across TMG communities",
+    subtitle: "Fresh listings from owners, with the full cost shown up front.",
+    viewAll: "View all homes",
   },
   value: {
     title: "Why Darna",
@@ -30,7 +41,7 @@ const en = {
     buyers: {
       title: "For buyers and tenants",
       steps: [
-        "Browse homes in Madinaty with clear prices and specs.",
+        "Browse homes in Madinaty, Al Rehab and more with clear prices and specs.",
         "Compare the true cost: what you pay at signing and what remains.",
         "Message the owner and book a viewing in the app.",
         "Make an offer and follow a shared checklist to signing.",
@@ -63,7 +74,7 @@ const en = {
     title: "Frequently asked questions",
     items: [
       { q: "Is Darna a broker?", a: "No. Darna is a platform where owners list their own homes and talk to buyers and tenants directly. We do not charge commission on the sale or rent price." },
-      { q: "Which areas do you cover?", a: "We are starting with Madinaty in New Cairo and will expand to more communities." },
+      { q: "Which areas do you cover?", a: "We cover Talaat Moustafa Group communities: Madinaty (including Privado) and Al Rehab in New Cairo, Noor and Celia in the New Capital, and SouthMED on the North Coast." },
       { q: "How do you verify owners?", a: "Owners submit identity documents and ownership documents (such as the contract with the developer). Our reviewers check them before the listing goes live. Documents are stored privately and are never shown publicly." },
       { q: "Why don't listings show the building or unit number?", a: "To protect owners' privacy and safety, public listings show the district only. The exact location is shared by the owner when you arrange a viewing." },
       { q: "Is Darna affiliated with the developer?", a: "No. Darna is independent and is not affiliated with Talaat Moustafa Group or any developer." },
@@ -77,13 +88,25 @@ const en = {
     comingSoon: "Coming soon",
   },
   footer: {
+    endorsement: "Darna is a product of Evo Space, independent of any developer.",
     disclaimer:
       "Darna is an independent marketplace. It is not affiliated with, endorsed by, or acting on behalf of Talaat Moustafa Group (TMG) or any developer. Listing information is provided by owners; statuses on Darna are records, not legal transfers.",
     demo: "Demo environment with synthetic data.",
     rights: "All rights reserved.",
+    credits: "Photo credits",
+  },
+  credits: {
+    title: "Photo credits",
+    intro: "Demo listings use openly licensed photos of Madinaty, Al Rehab and other communities, plus generic interiors. They illustrate the property type, not the specific demo unit. Thanks to these photographers.",
+    photo: "Photo",
+    author: "Author",
+    license: "License",
+    source: "Source",
   },
   listings: {
-    title: "Homes in Madinaty",
+    communities: "Communities",
+    allCommunities: "All communities",
+    title: "Homes in TMG communities",
     all: "All",
     sale: "For sale",
     rent: "For rent",
@@ -106,6 +129,7 @@ const en = {
     sqm: "m²",
   },
   detail: {
+    photos: "photos",
     back: "All homes",
     overview: "Overview",
     specs: "Specifications",

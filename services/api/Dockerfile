@@ -5,6 +5,7 @@ RUN useradd --create-home --uid 10001 darna
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY alembic.ini pyproject.toml seed.py ./
+COPY seed_photos ./seed_photos
 COPY alembic ./alembic
 COPY app ./app
 RUN mkdir -p /app/storage && chown -R darna:darna /app/storage

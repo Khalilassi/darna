@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { fonts } from "@darna/design-tokens";
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,7 +10,7 @@ import { errorMessage } from "../../src/api/errors";
 import { qk, useConversations } from "../../src/api/queries";
 import { useAuth } from "../../src/auth/AuthProvider";
 import { Button, EmptyState, ErrorState, IconButton, LoadingState, Notice, SignInRequired, T } from "../../src/components";
-import { formatTime } from "../../src/i18n/format";
+import { formatDate, formatTime } from "../../src/i18n/format";
 import { useLanguage } from "../../src/i18n/LanguageProvider";
 import { useTheme } from "../../src/theme";
 
@@ -94,9 +95,18 @@ function Thread() {
             contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1, justifyContent: "flex-end" }}
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={<EmptyState icon="chatbubble-outline" title={t("chat.empty")} />}
-            renderItem={({ item: m }) => {
+            renderItem={({ item: m, index }) => {
               const mine = m.sender_id === me?.id;
+              const prev = index > 0 ? messages.data?.[index - 1] : undefined;
+              const day = dayLabel(m.created_at, lang, t);
+              const showDay = !prev || dayLabel(prev.created_at, lang, t) !== day;
               return (
+                <View style={{ gap: 8 }}>
+                {showDay ? (
+                  <View style={[styles.dayPill, { backgroundColor: colors.surfaceMuted, borderRadius: radii.pill }]} accessibilityRole="header">
+                    <T variant="caption" tone="muted">{day}</T>
+                  </View>
+                ) : null}
                 <View
                   style={[
                     styles.bubble,
@@ -105,12 +115,15 @@ function Thread() {
                       backgroundColor: mine ? colors.primary : colors.surface,
                       borderColor: colors.border,
                       borderRadius: radii.lg,
+                      // Speech-bubble tail on the sender's side (logical corners follow RTL automatically).
+                      ...(mine ? { borderBottomEndRadius: 4 } : { borderBottomStartRadius: 4 }),
                     },
                   ]}
                   accessibilityLabel={`${mine ? t("common.you") : conv?.counterpart_name ?? ""}: ${m.body}`}
                 >
                   <T style={{ color: mine ? colors.onPrimary : colors.text }}>{m.body}</T>
                   <T variant="caption" style={{ color: mine ? colors.onPrimary : colors.textMuted, opacity: 0.8 }}>{formatTime(m.created_at, lang)}</T>
+                </View>
                 </View>
               );
             }}
@@ -144,10 +157,22 @@ function Thread() {
   );
 }
 
+/** "Today", "Yesterday" or the date, used to group messages by day. */
+function dayLabel(iso: string, lang: "en" | "ar", t: (k: string) => string): string {
+  const d = new Date(iso);
+  const today = new Date();
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((startOf(today) - startOf(d)) / 86400000);
+  if (diffDays === 0) return t("chat.today");
+  if (diffDays === 1) return t("chat.yesterday");
+  return formatDate(iso, lang);
+}
+
 const styles = StyleSheet.create({
+  dayPill: { alignSelf: "center", paddingHorizontal: 12, paddingVertical: 3, marginVertical: 4 },
   flex: { flex: 1 },
   banner: { paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   bubble: { maxWidth: "80%", paddingHorizontal: 14, paddingVertical: 8, gap: 2, borderWidth: StyleSheet.hairlineWidth },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, fontFamily: fonts.regular },
 });
