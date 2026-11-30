@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "../src/api/errors";
 import { useAuth } from "../src/auth/AuthProvider";
-import { Button, Notice, Screen, T, TextField } from "../src/components";
+import { Button, Logo, Notice, Screen, T, TextField } from "../src/components";
 import { validateEmail } from "../src/lib/validation";
 
 export default function Login() {
@@ -36,7 +36,8 @@ export default function Login() {
 
   return (
     <Screen>
-      <T variant="title">{t("auth.loginTitle")}</T>
+      <Logo size={44} endorsed />
+      <T variant="display" accessibilityRole="header">{t("auth.loginTitle")}</T>
       <T tone="muted">{t("auth.loginSubtitle")}</T>
       {expired ? <Notice tone="warning">{t("auth.sessionExpired")}</Notice> : null}
       {formError ? <Notice tone="danger" testID="login-error">{formError}</Notice> : null}

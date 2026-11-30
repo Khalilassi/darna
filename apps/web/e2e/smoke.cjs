@@ -33,7 +33,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
   check("/ redirects to /en", page.url().endsWith("/en"), page.url());
   check("/en status 200", res.status() === 200);
   check("/en lang/dir", (await page.getAttribute("html", "lang")) === "en" && (await page.getAttribute("html", "dir")) === "ltr");
-  check("/en hero", (await page.getByRole("heading", { level: 1 }).textContent()).includes("verified owners"));
+  check("/en hero", (await page.getByRole("heading", { level: 1 }).textContent()).includes("Direct from the owner"));
   check("/en hreflang alternates", (await page.locator('link[rel="alternate"][hreflang]').count()) === 3);
   check("/en store badges are coming soon, not links", (await page.getByText("Coming soon", { exact: true }).count()) === 2 && (await page.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]').count()) === 0);
   check("/en independence disclaimer", (await page.locator("footer").textContent()).includes("not affiliated with, endorsed by, or acting on behalf of Talaat Moustafa Group"));

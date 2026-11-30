@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorMessage, fieldErrors } from "../src/api/errors";
 import { useAuth } from "../src/auth/AuthProvider";
-import { Button, Checkbox, Notice, Screen, T, TextField } from "../src/components";
+import { Button, Logo, Checkbox, Notice, Screen, T, TextField } from "../src/components";
 import { useLanguage } from "../src/i18n/LanguageProvider";
 import { hasErrors, validateEmail, validatePassword, validatePhone } from "../src/lib/validation";
 
@@ -52,7 +52,8 @@ export default function Register() {
 
   return (
     <Screen>
-      <T variant="title">{t("auth.registerTitle")}</T>
+      <Logo size={44} endorsed />
+      <T variant="display" accessibilityRole="header">{t("auth.registerTitle")}</T>
       <T tone="muted">{t("auth.registerSubtitle")}</T>
       {formError ? <Notice tone="danger">{formError}</Notice> : null}
       <TextField label={t("auth.fullName")} value={form.full_name} onChangeText={set("full_name")} autoComplete="name" error={errors.full_name} testID="reg-name" />
